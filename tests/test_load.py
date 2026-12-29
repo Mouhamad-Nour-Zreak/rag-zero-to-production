@@ -1,7 +1,8 @@
 import pytest
 
 from rag import load
-from rag.load import Page, clean_text, load_file, load_folder
+from rag.clean import clean_text
+from rag.load import Page, load_file, load_folder
 
 
 def test_clean_text_joins_words_split_across_lines():
@@ -19,7 +20,7 @@ def test_clean_text_repairs_leaked_glyph_names():
 def test_text_file_keeps_its_name(tmp_path):
     path = tmp_path / "notes.txt"
     path.write_text("مرحبا RAG", encoding="utf-8")
-    assert load_file(path) == [Page(text="مرحبا RAG", source="notes.txt", page=None)]
+    assert load_file(path) == [Page(text="مرحبا RAG", source="notes.txt", number=None)]
 
 
 def test_pdf_page_numbers_survive_an_empty_page(tmp_path, monkeypatch):
@@ -36,7 +37,7 @@ def test_pdf_page_numbers_survive_an_empty_page(tmp_path, monkeypatch):
 
     monkeypatch.setattr(load, "PdfReader", FakeReader)
     pages = load_file(tmp_path / "paper.pdf")
-    assert [(page.text, page.page) for page in pages] == [("one", 1), ("three", 3)]
+    assert [(page.text, page.number) for page in pages] == [("one", 1), ("three", 3)]
 
 
 def test_folder_is_sorted_and_skips_other_files(tmp_path):
